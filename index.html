@@ -1,0 +1,664 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tutorial: Make a Hangman Game</title><style>
+body { margin:0; background:#f4f6f8; color:#26323a; font-family: "Trebuchet MS","Segoe UI",system-ui,sans-serif; line-height:1.55; }
+main { max-width:760px; margin:0 auto; padding:16px 20px 40px; }
+h1 { font-size:2rem; }
+h2 { margin-top:2.2rem; border-bottom:3px dotted #2a9d8f; padding-bottom:4px; }
+pre { background:#2b2b3a; color:#f4f1ff; padding:12px 14px; border-radius:10px; overflow-x:auto; font-size:.9rem; line-height:1.45; }
+code { font-family: Consolas, Menlo, monospace; }
+p code, li code, summary code, .try code { background:#e6ebef; padding:1px 5px; border-radius:4px; }
+.try { background:#dff3df; border-left:6px solid #3a9a47; padding:10px 14px; border-radius:6px; margin:12px 0; }
+.idea { background:#e6ecfa; border-left:6px solid #4a6fc0; padding:10px 14px; border-radius:6px; margin:12px 0; }
+details.more { background:#fff6c9; border-left:6px solid #e0b400; padding:8px 14px; border-radius:6px; margin:12px 0; }
+details.more summary { cursor:pointer; font-weight:bold; }
+footer { margin-top:3rem; padding-top:1rem; border-top:1px solid #cfd6db; font-size:.9rem; }
+a { color:#1f6f8b; }
+iframe { display:block; width:100%; max-width:560px; height:640px; margin:12px auto; border:3px dotted #2a9d8f; border-radius:12px; background:white; }
+</style></head><body><main>
+<h1>Make a Hangman Game</h1><p>In this tutorial you will build the classic <strong>Hangman</strong> game. You will write everything yourself, one small step at a time. After each step, look at your page in the browser to check that it works.</p><p>Green boxes are things to try. Yellow boxes (click on them!) are optional extra information.</p>
+<h2>Step 0: What you will make</h2>
+<p>You will make the game <strong>Hangman</strong>. The computer picks a secret word. You guess it one letter at a time. Every wrong guess draws another part of the person on the gallows. Get all seven parts drawn and you lose!</p>
+<p>The secret word can contain <strong>spaces</strong> (like <code>ice cream</code>) and <strong>hyphens</strong> (like <code>jack-in-the-box</code>). Your game will handle them.</p>
+<p>Try the finished game here. Click on a letter or type on your keyboard!</p>
+<iframe src="final-page.html" title="The finished Hangman game" loading="lazy"></iframe>
+<p>You will learn how to:</p>
+<ul>
+<li>use <strong>HTML</strong> and <strong>SVG</strong> to put a drawing on a page,</li>
+<li>use <strong>CSS</strong> to colour the drawing and hide parts of it,</li>
+<li>use <strong>JavaScript</strong> to pick a word, show letters and react to clicks.</li>
+</ul>
+<div class="idea"><strong>The big idea</strong><br>The drawing is not drawn while you play. All seven body parts are already on the page, but hidden. Every wrong guess just un-hides the next one.</div>
+
+<h2>Step 1: Get ready</h2>
+<p>You need a code editor (for example VS Code) and a web browser.</p>
+<ol>
+<li>Create an empty folder called <code>hangman</code>.</li>
+<li>Inside it, create two empty files: <code>hangman.html</code> and <code>style.css</code>.</li>
+</ol>
+<pre><code>hangman/
+    hangman.html
+    style.css</code></pre>
+<p>The HTML file holds the content of the page. The CSS file holds the styling (colours, sizes). We keep them separate to stay tidy.</p>
+
+<h2>Step 2: Create your page</h2>
+<p>Type this in <code>hangman.html</code>:</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;title&gt;Hangman&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Hangman&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><div class="try"><strong>Try it:</strong> Double-click <code>hangman.html</code> to open it in your browser. You should see the word &ldquo;Hangman&rdquo;. Whenever you change a file, save it and press <strong>F5</strong> in the browser to see the change.</div>
+<p>Now type this in <code>style.css</code> and refresh:</p>
+<pre><code>body {
+    font-family: sans-serif;
+    text-align: center;
+}</code></pre><details class="more"><summary>What does all this mean?</summary>
+<p>HTML is made of <em>tags</em> like <code>&lt;h1&gt;</code>. Most tags have an opening and a closing part with a slash: <code>&lt;h1&gt;...&lt;/h1&gt;</code>. <code>&lt;head&gt;</code> holds information about the page. <code>&lt;body&gt;</code> holds what you see.</p>
+<p>The line <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> tells the browser to load the styles from our CSS file.</p>
+<p>The <code>viewport</code> line makes the page look right on phones and tablets.</p>
+</details>
+<h2>Step 3: Add the gallows</h2>
+<p>The picture is an <strong>SVG</strong>: a drawing made of text. Add it after the <code>&lt;h1&gt;</code>:</p>
+<pre><code>&lt;svg viewBox=&quot;0 0 220 200&quot;&gt;
+    &lt;g id=&quot;ground&quot;&gt;&lt;path d=&quot;M20 180 H190&quot;/&gt;&lt;/g&gt;
+    &lt;g id=&quot;gallows&quot;&gt;&lt;path d=&quot;M55 180 V20 H150 M55 55 L90 20&quot;/&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre><div class="try"><strong>Try it:</strong> Save and refresh. You see two black shapes, but they look strange. We will fix that in the next step.</div><details class="more"><summary>How does an SVG work?</summary>
+<p><code>viewBox="0 0 220 200"</code> says the drawing lives on a canvas 220 wide and 200 high. The browser can then scale it to any size.</p>
+<p>A <code>&lt;path&gt;</code> is a line drawn with commands: <code>M</code> = move to a point, <code>H</code> = horizontal line to x, <code>V</code> = vertical line to y, <code>L</code> = line to a point. So <code>M20 180 H190</code> means &ldquo;go to (20, 180), then draw a line across to x = 190&rdquo;. That is the ground.</p>
+<p>A <code>&lt;g&gt;</code> is a group. We put the ground and the gallows in separate groups, so we can colour them differently.</p>
+<p><strong>Try it:</strong> change some of the numbers and see how the drawing changes.</p>
+</details>
+<h2>Step 4: Colour the drawing</h2>
+<p>By default, the browser fills shapes with black. We want lines only. Add this to <code>style.css</code>:</p>
+<pre><code>svg {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+}
+
+svg path, svg circle {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#ground path {
+    stroke: green;
+}
+
+#gallows path {
+    stroke: black;
+}</code></pre><div class="try"><strong>Try it:</strong> Save and refresh. You get a green ground and a black gallows. Change <code>green</code> to another colour name, or change <code>stroke-width</code> to <code>8</code>.</div><details class="more"><summary>What do these rules do?</summary>
+<p><code>#ground path</code> means &ldquo;the path inside the element with the id <code>ground</code>&rdquo;. <code>fill: none</code> stops the inside being coloured. <code>stroke</code> is the colour of the line. <code>round</code> gives soft, rounded line ends.</p>
+<p><code>max-width: 280px</code> keeps the drawing from getting huge on a big screen, and <code>width: 100%</code> lets it shrink on a small one.</p>
+</details>
+<h2>Step 5: Add the body parts (hidden)</h2>
+<p>Add the seven body parts <strong>inside the SVG</strong>, after the gallows group. Each one starts hidden:</p>
+<pre><code>&lt;g class=&quot;part is-hidden&quot; id=&quot;rope&quot;&gt;&lt;path d=&quot;M150 20 V43&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;head&quot;&gt;&lt;circle cx=&quot;150&quot; cy=&quot;60&quot; r=&quot;15&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;body&quot;&gt;&lt;path d=&quot;M150 75 V125&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;left-arm&quot;&gt;&lt;path d=&quot;M150 90 L125 110&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;right-arm&quot;&gt;&lt;path d=&quot;M150 90 L175 110&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;left-leg&quot;&gt;&lt;path d=&quot;M150 125 L125 155&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;part is-hidden&quot; id=&quot;right-leg&quot;&gt;&lt;path d=&quot;M150 125 L175 155&quot;/&gt;&lt;/g&gt;</code></pre><p>Now add two rules to <code>style.css</code>: one hides the parts, the other colours them orange.</p><pre><code>.part path, .part circle {
+    stroke: orange;
+}
+
+.is-hidden {
+    display: none;
+}</code></pre><div class="try"><strong>Try it:</strong> Save and refresh: nothing changed, because the parts are hidden! In <code>hangman.html</code>, delete <code>is-hidden</code> from the <code>rope</code> line (keep <code>part</code>). The rope appears. Put it back, then try the head.</div><details class="more"><summary>Why two classes?</summary>
+<p><code>class="part is-hidden"</code> gives the element two classes. <code>part</code> is for the colour, <code>is-hidden</code> is for hiding. Later, JavaScript will remove only <code>is-hidden</code> and the part will show up in orange.</p>
+</details>
+<h2>Step 6: Show a part with JavaScript</h2>
+<p>JavaScript is the language that makes pages do things. Add a <code>&lt;script&gt;</code> just before <code>&lt;/body&gt;</code>:</p>
+<pre><code>&lt;script&gt;
+    const PARTS = [&quot;rope&quot;, &quot;head&quot;, &quot;body&quot;, &quot;left-arm&quot;, &quot;right-arm&quot;, &quot;left-leg&quot;, &quot;right-leg&quot;];
+
+    // Test: show the first three parts
+    for (let i = 0; i &lt; 3; i++) {
+        document.getElementById(PARTS[i]).classList.remove(&quot;is-hidden&quot;);
+    }
+&lt;/script&gt;</code></pre><div class="try"><strong>Try it:</strong> Save and refresh. The rope, the head and the body appear. Change <code>3</code> to <code>7</code> to see the whole person.</div><details class="more"><summary>What does this code do?</summary>
+<p><code>PARTS</code> is a <em>list</em> of the ids, in the order we want them to appear. Lists start counting at 0, so <code>PARTS[0]</code> is <code>"rope"</code>.</p>
+<p><code>document.getElementById("rope")</code> finds the element with that id. <code>.classList.remove("is-hidden")</code> takes the class <code>is-hidden</code> away from it, so it is no longer hidden.</p>
+<p>The <code>for</code> loop repeats the line inside the curly brackets with <code>i</code> = 0, then 1, then 2.</p>
+</details><p>This was only a test. <strong>Delete the test lines</strong> (the comment and the <code>for</code> loop), but keep <code>PARTS</code>.</p>
+<h2>Step 7: Pick a secret word</h2>
+<p>Add a list of words and a function to pick one at random. Put this in the script, after <code>PARTS</code>:</p>
+<pre><code>const WORDS = [&quot;computer&quot;, &quot;robot&quot;, &quot;pixel&quot;, &quot;ice cream&quot;, &quot;jack-in-the-box&quot;];
+
+// Return a random item from a list.
+function pick(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
+
+const secret = pick(WORDS).toUpperCase();
+console.log(secret);</code></pre><div class="try"><strong>Try it:</strong> Save and refresh. Press <strong>F12</strong> in the browser and open the <strong>Console</strong> tab. You can see the secret word! Refresh a few times: it changes.</div><details class="more"><summary>How does <code>pick</code> work?</summary>
+<p><code>Math.random()</code> gives a random number between 0 and 1 (like 0.37). Multiplied by the length of the list (say 5) we get a number between 0 and 5 (like 1.85). <code>Math.floor</code> rounds it down (to 1). <code>list[1]</code> is the second word.</p>
+<p><code>toUpperCase()</code> turns the word into capital letters, so it matches the capital letters on our keyboard later.</p>
+</details>
+<h2>Step 8: Show the word as empty slots</h2>
+<p>Add a box for the word in the HTML, after the <code>&lt;/svg&gt;</code>:</p>
+<pre><code>&lt;div id=&quot;word&quot;&gt;&lt;/div&gt;</code></pre><p>Add this to <code>style.css</code>:</p><pre><code>#word {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    min-height: 3rem;
+    margin: 12px 0;
+}
+
+.slot {
+    width: 2rem;
+    height: 2.6rem;
+    border-bottom: 3px solid black;
+    font-size: 1.8rem;
+    font-weight: bold;
+    line-height: 2.4rem;
+}</code></pre><p>Now add this to the script, after the <code>console.log</code> line:</p><pre><code>const wordEl = document.getElementById(&quot;word&quot;);
+
+// The letters guessed so far. We start with one, to test.
+let guessed = [&quot;E&quot;];
+
+// Draw the secret word: one slot per character.
+function showWord() {
+    wordEl.innerHTML = &quot;&quot;;
+    for (const char of secret) {
+        const slot = document.createElement(&quot;span&quot;);
+        slot.className = &quot;slot&quot;;
+        if (guessed.includes(char)) {
+            slot.textContent = char;
+        }
+        wordEl.appendChild(slot);
+    }
+}
+
+showWord();</code></pre><div class="try"><strong>Try it:</strong> Refresh. You see one empty slot for each character, and the letter E is filled in wherever it appears. Add more letters to <code>guessed</code>, like <code>["E", "R", "O"]</code>.</div><details class="more"><summary>What does this code do?</summary>
+<p><code>for (const char of secret)</code> goes through the word one character at a time. For each one we create a new <code>&lt;span&gt;</code>, give it the class <code>slot</code>, and add it to the page. <code>guessed.includes(char)</code> is true when the letter is in the list.</p>
+</details>
+<h2>Step 9: Spaces and hyphens</h2>
+<p>Let&rsquo;s find a problem. Temporarily change the secret word line to:</p>
+<pre><code>const secret = &quot;ICE-CREAM SODA&quot;;</code></pre><div class="try"><strong>Try it:</strong> Refresh. The space and the hyphen get a slot too. The player could never guess them! We want the hyphen to show straight away, and the space to be just a gap.</div>
+<p>First, a small function that says whether a character is a letter. Add it above <code>showWord</code>:</p>
+<pre><code>// Is this character a letter from A to Z?
+function isLetter(char) {
+    return char &gt;= &quot;A&quot; &amp;&amp; char &lt;= &quot;Z&quot;;
+}</code></pre><p>Then change the <code>if</code> inside <code>showWord</code> to this:</p><pre><code>if (char === &quot; &quot;) {
+    slot.classList.add(&quot;gap&quot;);
+} else if (!isLetter(char)) {
+    slot.classList.add(&quot;symbol&quot;);
+    slot.textContent = char;
+} else if (guessed.includes(char)) {
+    slot.textContent = char;
+}</code></pre><p>And add two rules to <code>style.css</code>, after <code>.slot</code>:</p><pre><code>.slot.symbol,
+.slot.gap {
+    width: 1.2rem;
+    border-bottom: none;
+}</code></pre><div class="try"><strong>Try it:</strong> Refresh. The hyphen is shown, and the space is just a gap. Now put the line back to <code>const secret = pick(WORDS).toUpperCase();</code>.</div><details class="more"><summary>How does <code>isLetter</code> work?</summary>
+<p>Letters are sorted in the alphabet, so a capital letter is &ldquo;bigger than or equal to A&rdquo; and &ldquo;smaller than or equal to Z&rdquo;. A hyphen is neither, so the function says <code>false</code>. <code>&amp;&amp;</code> means &ldquo;and&rdquo;, <code>!</code> means &ldquo;not&rdquo;.</p>
+</details>
+<h2>Step 10: Add a keyboard</h2>
+<p>Add a box for the keyboard in the HTML, after the word box:</p>
+<pre><code>&lt;div id=&quot;keyboard&quot;&gt;&lt;/div&gt;</code></pre><p>Style it in <code>style.css</code>:</p><pre><code>#keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+#keyboard button {
+    width: 2.6rem;
+    height: 2.8rem;
+    border: none;
+    border-radius: 8px;
+    background: lightblue;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#keyboard button:disabled {
+    background: lightgray;
+    color: gray;
+    cursor: default;
+}
+
+#keyboard button.right {
+    color: green;
+}
+
+#keyboard button.wrong {
+    color: red;
+    text-decoration: line-through;
+}</code></pre><p>Now make the 26 buttons with JavaScript. Add this to the script:</p><pre><code>const keyboardEl = document.getElementById(&quot;keyboard&quot;);
+
+// Build the A-Z buttons.
+function makeKeyboard() {
+    keyboardEl.innerHTML = &quot;&quot;;
+    for (let code = 65; code &lt;= 90; code++) {
+        const letter = String.fromCharCode(code);
+        const button = document.createElement(&quot;button&quot;);
+        button.textContent = letter;
+        button.addEventListener(&quot;click&quot;, () =&gt; console.log(letter));
+        keyboardEl.appendChild(button);
+    }
+}
+
+makeKeyboard();</code></pre><div class="try"><strong>Try it:</strong> Refresh and click some letters. Nothing happens on the page yet, but the Console shows the letter you clicked.</div><details class="more"><summary>Where do 65 and 90 come from?</summary>
+<p>Every character has a number. The capital letter A is 65, B is 66... and Z is 90. <code>String.fromCharCode(65)</code> turns the number back into the letter <code>"A"</code>. The loop counts from 65 to 90, making one button each time.</p>
+</details>
+<h2>Step 11: Guess a letter</h2>
+<p>Time for the heart of the game. Add these variables and the <code>guess</code> function to the script, after <code>makeKeyboard</code>:</p>
+<pre><code>let wrongCount = 0;   // how many wrong guesses so far
+
+// Handle one guess.
+function guess(letter) {
+    if (guessed.includes(letter)) return;
+    guessed.push(letter);
+
+    // Find the button for this letter and switch it off.
+    const button = keyboardEl.children[letter.charCodeAt(0) - 65];
+    button.disabled = true;
+
+    if (secret.includes(letter)) {
+        button.classList.add(&quot;right&quot;);
+    } else {
+        button.classList.add(&quot;wrong&quot;);
+        // Show the next body part.
+        document.getElementById(PARTS[wrongCount]).classList.remove(&quot;is-hidden&quot;);
+        wrongCount++;
+    }
+
+    showWord();
+}</code></pre><p>Then make the buttons call it. In <code>makeKeyboard</code>, change the <code>addEventListener</code> line to:</p><pre><code>button.addEventListener(&quot;click&quot;, () =&gt; guess(letter));</code></pre><p>Finally, we no longer need our test letter. Change <code>let guessed = ["E"];</code> to:</p><pre><code>let guessed = [];</code></pre><div class="try"><strong>Try it:</strong> Refresh and play! Good guesses fill the slots and turn green. Wrong guesses draw a body part and turn red. What happens after seven wrong guesses? Look at the Console for an error. We will fix it next.</div><details class="more"><summary>How does it work?</summary>
+<p><code>return</code> inside the first <code>if</code> stops the function early, so you cannot guess the same letter twice. <code>guessed.push(letter)</code> adds the letter to the list. <code>letter.charCodeAt(0) - 65</code> turns &ldquo;A&rdquo; into 0, &ldquo;B&rdquo; into 1... which is the position of its button.</p>
+<p><code>PARTS[wrongCount]</code> is the next part to show: 0 is the rope, 1 is the head, and so on.</p>
+</details>
+<h2>Step 12: Win or lose</h2>
+<p>We need to know when the game ends. First add a message line in the HTML, after the word box:</p>
+<pre><code>&lt;div id=&quot;message&quot;&gt;&lt;/div&gt;</code></pre><p>Style it in <code>style.css</code>:</p><pre><code>#message {
+    min-height: 1.6em;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+#message.win {
+    color: green;
+}
+
+#message.lose {
+    color: red;
+}
+
+.slot.missed {
+    color: red;
+}</code></pre><p>In the script, add these just before <code>function guess</code>:</p><pre><code>const messageEl = document.getElementById(&quot;message&quot;);
+let gameOver = false;
+
+// Did we win or lose?
+function checkGameEnd() {
+    const letters = secret.split(&quot;&quot;).filter(isLetter);
+    const won = letters.every(letter =&gt; guessed.includes(letter));
+
+    if (won) {
+        gameOver = true;
+        messageEl.textContent = &quot;You won! 🎉&quot;;
+        messageEl.className = &quot;win&quot;;
+    } else if (wrongCount === PARTS.length) {
+        gameOver = true;
+        messageEl.textContent = &quot;Game over!&quot;;
+        messageEl.className = &quot;lose&quot;;
+    } else {
+        const left = PARTS.length - wrongCount;
+        messageEl.textContent = left + &quot; wrong guesses left&quot;;
+        messageEl.className = &quot;&quot;;
+    }
+}</code></pre><p>Now change the start of <code>guess</code> so a finished game ignores clicks, and call the new function before <code>showWord()</code>:</p><pre><code>function guess(letter) {
+    if (gameOver || guessed.includes(letter)) return;
+    ...
+    checkGameEnd();
+    showWord();
+}</code></pre><p>The <code>...</code> means &ldquo;keep the lines you already have&rdquo;. Last, when you lose we want to show the missing letters in red. In <code>showWord</code>, add one more branch at the end of the <code>if</code> chain:</p><pre><code>} else if (gameOver) {
+    slot.textContent = char;
+    slot.classList.add(&quot;missed&quot;);
+}</code></pre><div class="try"><strong>Try it:</strong> Refresh and play until you win. Then play again and lose on purpose: the missing letters appear in red.</div><details class="more"><summary>How does <code>checkGameEnd</code> work?</summary>
+<p><code>secret.split("")</code> cuts the word into a list of characters. <code>.filter(isLetter)</code> keeps only the letters, so spaces and hyphens are ignored. <code>.every(...)</code> is true when <em>all</em> the letters have been guessed. That is how a win is detected.</p>
+</details>
+<h2>Step 13: Play again</h2>
+<p>The last step: a <strong>New game</strong> button, and use of the real keyboard. Add the button after the keyboard box in the HTML:</p>
+<pre><code>&lt;button id=&quot;new-game&quot;&gt;New game&lt;/button&gt;</code></pre><p>Style it in <code>style.css</code>:</p><pre><code>#new-game {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: steelblue;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+}</code></pre>
+<p>In the script, the secret word must now change from game to game. Change <code>const secret = pick(WORDS).toUpperCase();</code> to <code>let secret = "";</code> and delete the <code>console.log(secret);</code> line. Also delete the <code>showWord();</code> and <code>makeKeyboard();</code> lines that are on their own (not the ones inside functions). Then add this at the very end of the script:</p>
+<pre><code>// Start a fresh game.
+function newGame() {
+    secret = pick(WORDS).toUpperCase();
+    guessed = [];
+    wrongCount = 0;
+    gameOver = false;
+
+    for (const id of PARTS) {
+        document.getElementById(id).classList.add(&quot;is-hidden&quot;);
+    }
+
+    makeKeyboard();
+    showWord();
+    messageEl.textContent = PARTS.length + &quot; wrong guesses left&quot;;
+    messageEl.className = &quot;&quot;;
+}
+
+// Let players use the real keyboard too.
+document.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+    const letter = event.key.toUpperCase();
+    if (letter.length === 1 &amp;&amp; isLetter(letter)) guess(letter);
+});
+
+document.getElementById(&quot;new-game&quot;).addEventListener(&quot;click&quot;, newGame);
+
+newGame();</code></pre><div class="try"><strong>Try it:</strong> Refresh and play. Type letters on your keyboard. Click &ldquo;New game&rdquo; to start again.</div><details class="more"><summary>Why <code>letter.length === 1</code>?</summary>
+<p>Keys like <code>Enter</code> or <code>Shift</code> have names longer than one character. We only want single letters. <code>isLetter</code> then filters out digits and symbols.</p>
+</details>
+<h2>Well done!</h2><p>You made a Hangman game using HTML, SVG, CSS and JavaScript.</p>
+<details class="more"><summary>Stuck? See the complete files</summary><h3>hangman.html</h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Hangman&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Hangman&lt;/h1&gt;
+
+    &lt;svg viewBox=&quot;0 0 220 200&quot;&gt;
+      &lt;g id=&quot;ground&quot;&gt;&lt;path d=&quot;M20 180 H190&quot;/&gt;&lt;/g&gt;
+      &lt;g id=&quot;gallows&quot;&gt;&lt;path d=&quot;M55 180 V20 H150 M55 55 L90 20&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;rope&quot;&gt;&lt;path d=&quot;M150 20 V43&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;head&quot;&gt;&lt;circle cx=&quot;150&quot; cy=&quot;60&quot; r=&quot;15&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;body&quot;&gt;&lt;path d=&quot;M150 75 V125&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;left-arm&quot;&gt;&lt;path d=&quot;M150 90 L125 110&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;right-arm&quot;&gt;&lt;path d=&quot;M150 90 L175 110&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;left-leg&quot;&gt;&lt;path d=&quot;M150 125 L125 155&quot;/&gt;&lt;/g&gt;
+      &lt;g class=&quot;part is-hidden&quot; id=&quot;right-leg&quot;&gt;&lt;path d=&quot;M150 125 L175 155&quot;/&gt;&lt;/g&gt;
+    &lt;/svg&gt;
+
+    &lt;div id=&quot;word&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;message&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;keyboard&quot;&gt;&lt;/div&gt;
+    &lt;button id=&quot;new-game&quot;&gt;New game&lt;/button&gt;
+  &lt;/main&gt;
+
+  &lt;script&gt;
+    // 1. The words we can pick from. Spaces and hyphens are fine!
+    const WORDS = [
+      &quot;computer&quot;, &quot;keyboard&quot;, &quot;pixel&quot;, &quot;robot&quot;, &quot;internet&quot;,
+      &quot;program&quot;, &quot;website&quot;, &quot;algorithm&quot;, &quot;variable&quot;, &quot;function&quot;,
+      &quot;browser&quot;, &quot;scratch&quot;, &quot;python&quot;, &quot;javascript&quot;, &quot;database&quot;,
+      &quot;laptop&quot;, &quot;tablet&quot;, &quot;password&quot;, &quot;download&quot;, &quot;emoji&quot;,
+      &quot;elephant&quot;, &quot;giraffe&quot;, &quot;penguin&quot;, &quot;dolphin&quot;, &quot;butterfly&quot;,
+      &quot;dinosaur&quot;, &quot;kangaroo&quot;, &quot;octopus&quot;, &quot;crocodile&quot;, &quot;hedgehog&quot;,
+      &quot;pizza&quot;, &quot;chocolate&quot;, &quot;pancake&quot;, &quot;spaghetti&quot;, &quot;watermelon&quot;,
+      &quot;rainbow&quot;, &quot;volcano&quot;, &quot;thunderstorm&quot;, &quot;waterfall&quot;, &quot;mountain&quot;,
+      &quot;astronaut&quot;, &quot;spaceship&quot;, &quot;telescope&quot;, &quot;planet&quot;, &quot;galaxy&quot;,
+      &quot;pirate&quot;, &quot;treasure&quot;, &quot;castle&quot;, &quot;dragon&quot;, &quot;wizard&quot;,
+      &quot;football&quot;, &quot;swimming&quot;, &quot;skateboard&quot;, &quot;trampoline&quot;, &quot;bicycle&quot;,
+      &quot;ice cream&quot;, &quot;video game&quot;, &quot;peanut butter&quot;, &quot;space station&quot;,
+      &quot;hot chocolate&quot;, &quot;birthday party&quot;, &quot;polar bear&quot;, &quot;solar system&quot;,
+      &quot;jack-in-the-box&quot;, &quot;well-known&quot;, &quot;T-shirt&quot;, &quot;roller coaster&quot;,
+      &quot;x-ray&quot;, &quot;merry-go-round&quot;, &quot;mother-in-law&quot;, &quot;check-in&quot;
+    ];
+
+    // 2. The body parts, in the order they appear (one per wrong guess)
+    const PARTS = [&quot;rope&quot;, &quot;head&quot;, &quot;body&quot;, &quot;left-arm&quot;, &quot;right-arm&quot;, &quot;left-leg&quot;, &quot;right-leg&quot;];
+
+    // 3. The game state
+    let secret = &quot;&quot;;        // the word, in capital letters
+    let guessed = [];       // letters tried so far
+    let wrongCount = 0;     // how many wrong guesses
+    let gameOver = false;
+
+    // 4. Grab things from the page
+    const wordEl = document.getElementById(&quot;word&quot;);
+    const messageEl = document.getElementById(&quot;message&quot;);
+    const keyboardEl = document.getElementById(&quot;keyboard&quot;);
+    const newGameBtn = document.getElementById(&quot;new-game&quot;);
+
+    // Is this character a letter from A to Z?
+    function isLetter(char) {
+      return char &gt;= &quot;A&quot; &amp;&amp; char &lt;= &quot;Z&quot;;
+    }
+
+    // Draw the secret word: letters are shown or blank,
+    // spaces and hyphens are always shown / left as gaps.
+    function showWord() {
+      wordEl.innerHTML = &quot;&quot;;
+      for (const char of secret) {
+        const slot = document.createElement(&quot;span&quot;);
+        slot.className = &quot;slot&quot;;
+        if (char === &quot; &quot;) {
+          slot.classList.add(&quot;gap&quot;);
+        } else if (!isLetter(char)) {
+          slot.classList.add(&quot;symbol&quot;);
+          slot.textContent = char;
+        } else if (guessed.includes(char)) {
+          slot.textContent = char;
+        } else if (gameOver) {
+          slot.textContent = char;          // lost: reveal what we missed
+          slot.classList.add(&quot;missed&quot;);
+        }
+        wordEl.appendChild(slot);
+      }
+    }
+
+    // Build the A-Z buttons
+    function makeKeyboard() {
+      keyboardEl.innerHTML = &quot;&quot;;
+      for (let code = 65; code &lt;= 90; code++) {
+        const letter = String.fromCharCode(code);
+        const button = document.createElement(&quot;button&quot;);
+        button.textContent = letter;
+        button.addEventListener(&quot;click&quot;, () =&gt; guess(letter));
+        keyboardEl.appendChild(button);
+      }
+    }
+
+    // Handle one guess
+    function guess(letter) {
+      if (gameOver || guessed.includes(letter)) return;
+      guessed.push(letter);
+
+      // Find the button for this letter and switch it off
+      const button = keyboardEl.children[letter.charCodeAt(0) - 65];
+      button.disabled = true;
+
+      if (secret.includes(letter)) {
+        button.classList.add(&quot;right&quot;);
+      } else {
+        button.classList.add(&quot;wrong&quot;);
+        // Show the next body part
+        document.getElementById(PARTS[wrongCount]).classList.remove(&quot;is-hidden&quot;);
+        wrongCount++;
+      }
+
+      checkGameEnd();
+      showWord();
+    }
+
+    // Did we win or lose?
+    function checkGameEnd() {
+      const letters = secret.split(&quot;&quot;).filter(isLetter);
+      const won = letters.every(letter =&gt; guessed.includes(letter));
+
+      if (won) {
+        gameOver = true;
+        messageEl.textContent = &quot;You won! 🎉&quot;;
+        messageEl.className = &quot;win&quot;;
+      } else if (wrongCount === PARTS.length) {
+        gameOver = true;
+        messageEl.textContent = &quot;Game over!&quot;;
+        messageEl.className = &quot;lose&quot;;
+      } else {
+        const left = PARTS.length - wrongCount;
+        messageEl.textContent = left + &quot; wrong guesses left&quot;;
+        messageEl.className = &quot;&quot;;
+      }
+    }
+
+    // Start a fresh game
+    function newGame() {
+      secret = WORDS[Math.floor(Math.random() * WORDS.length)].toUpperCase();
+      guessed = [];
+      wrongCount = 0;
+      gameOver = false;
+
+      for (const id of PARTS) {
+        document.getElementById(id).classList.add(&quot;is-hidden&quot;);
+      }
+
+      makeKeyboard();
+      showWord();
+      messageEl.textContent = PARTS.length + &quot; wrong guesses left&quot;;
+      messageEl.className = &quot;&quot;;
+    }
+
+    // Let players use the real keyboard too
+    document.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+      const letter = event.key.toUpperCase();
+      if (letter.length === 1 &amp;&amp; isLetter(letter)) guess(letter);
+    });
+
+    newGameBtn.addEventListener(&quot;click&quot;, newGame);
+    newGame();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><h3>style.css</h3><pre><code>:root {
+  --bg: #f5f1e6;
+  --panel: #fffdf7;
+  --ink: #26323a;
+  --muted: #6b7780;
+  --key: #e3ecf3;
+  --key-used: #cfd6db;
+  --good: #1d7a46;
+  --bad: #b3261e;
+  --accent: #2f6fb0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: &quot;Trebuchet MS&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+}
+
+h1 { margin: 0 0 8px; font-size: 2rem; }
+
+/* The drawing */
+svg { width: 100%; max-width: 280px; height: auto; }
+
+svg path, svg circle {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#ground path  { stroke: green; }
+#gallows path { stroke: black; }
+.part path, .part circle { stroke: orange; }
+
+.is-hidden { display: none; }
+
+/* The secret word */
+#word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 3rem;
+  margin: 12px 0;
+}
+
+.slot {
+  width: 2rem;
+  height: 2.6rem;
+  border-bottom: 3px solid var(--ink);
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: 2.4rem;
+}
+
+.slot.symbol { width: 1.2rem; border-bottom: none; }  /* hyphens */
+.slot.gap    { width: 1.2rem; border-bottom: none; }  /* spaces */
+.slot.missed { color: var(--bad); }                   /* revealed after losing */
+
+#message { min-height: 1.6em; font-size: 1.2rem; font-weight: bold; }
+#message.win  { color: var(--good); }
+#message.lose { color: var(--bad); }
+
+/* The keyboard */
+#keyboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+#keyboard button {
+  width: 2.6rem;
+  height: 2.8rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--key);
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#keyboard button:disabled { background: var(--key-used); color: var(--muted); cursor: default; }
+#keyboard button.right { color: var(--good); }
+#keyboard button.wrong { color: var(--bad); text-decoration: line-through; }
+
+#new-game {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }</code></pre></details>
+<h3>Ideas to go further</h3><ul><li>Add your own words to the <code>WORDS</code> list.</li><li>Change the colours of the ground, the gallows and the person.</li><li>Draw extra parts (a hat? shoes?) and add them to <code>PARTS</code>.</li><li>Show a different message when you lose, like the secret word.</li><li>Add word categories and let the player choose one.</li></ul>
+<h2>To learn more</h2><p>The <strong>W3Schools</strong> website has free tutorials for the languages you used:</p><ul><li><a href="https://www.w3schools.com/html/">HTML tutorial ↗</a></li><li><a href="https://www.w3schools.com/css/">CSS tutorial ↗</a></li><li><a href="https://www.w3schools.com/js/">JavaScript tutorial ↗</a></li></ul>
+<footer>© Nicolas Beney. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0 ↗</a></footer></main></body></html>

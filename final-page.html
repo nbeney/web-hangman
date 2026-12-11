@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hangman</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Hangman</h1>
+
+    <svg viewBox="0 0 220 200">
+      <g id="ground"><path d="M20 180 H190"/></g>
+      <g id="gallows"><path d="M55 180 V20 H150 M55 55 L90 20"/></g>
+      <g class="part is-hidden" id="rope"><path d="M150 20 V43"/></g>
+      <g class="part is-hidden" id="head"><circle cx="150" cy="60" r="15"/></g>
+      <g class="part is-hidden" id="body"><path d="M150 75 V125"/></g>
+      <g class="part is-hidden" id="left-arm"><path d="M150 90 L125 110"/></g>
+      <g class="part is-hidden" id="right-arm"><path d="M150 90 L175 110"/></g>
+      <g class="part is-hidden" id="left-leg"><path d="M150 125 L125 155"/></g>
+      <g class="part is-hidden" id="right-leg"><path d="M150 125 L175 155"/></g>
+    </svg>
+
+    <div id="word"></div>
+    <div id="message"></div>
+    <div id="keyboard"></div>
+    <button id="new-game">New game</button>
+  </main>
+
+  <script>
+    // 1. The words we can pick from. Spaces and hyphens are fine!
+    const WORDS = [
+      "computer", "keyboard", "pixel", "robot", "internet",
+      "program", "website", "algorithm", "variable", "function",
+      "browser", "scratch", "python", "javascript", "database",
+      "laptop", "tablet", "password", "download", "emoji",
+      "elephant", "giraffe", "penguin", "dolphin", "butterfly",
+      "dinosaur", "kangaroo", "octopus", "crocodile", "hedgehog",
+      "pizza", "chocolate", "pancake", "spaghetti", "watermelon",
+      "rainbow", "volcano", "thunderstorm", "waterfall", "mountain",
+      "astronaut", "spaceship", "telescope", "planet", "galaxy",
+      "pirate", "treasure", "castle", "dragon", "wizard",
+      "football", "swimming", "skateboard", "trampoline", "bicycle",
+      "ice cream", "video game", "peanut butter", "space station",
+      "hot chocolate", "birthday party", "polar bear", "solar system",
+      "jack-in-the-box", "well-known", "T-shirt", "roller coaster",
+      "x-ray", "merry-go-round", "mother-in-law", "check-in"
+    ];
+
+    // 2. The body parts, in the order they appear (one per wrong guess)
+    const PARTS = ["rope", "head", "body", "left-arm", "right-arm", "left-leg", "right-leg"];
+
+    // 3. The game state
+    let secret = "";        // the word, in capital letters
+    let guessed = [];       // letters tried so far
+    let wrongCount = 0;     // how many wrong guesses
+    let gameOver = false;
+
+    // 4. Grab things from the page
+    const wordEl = document.getElementById("word");
+    const messageEl = document.getElementById("message");
+    const keyboardEl = document.getElementById("keyboard");
+    const newGameBtn = document.getElementById("new-game");
+
+    // Is this character a letter from A to Z?
+    function isLetter(char) {
+      return char >= "A" && char <= "Z";
+    }
+
+    // Draw the secret word: letters are shown or blank,
+    // spaces and hyphens are always shown / left as gaps.
+    function showWord() {
+      wordEl.innerHTML = "";
+      for (const char of secret) {
+        const slot = document.createElement("span");
+        slot.className = "slot";
+        if (char === " ") {
+          slot.classList.add("gap");
+        } else if (!isLetter(char)) {
+          slot.classList.add("symbol");
+          slot.textContent = char;
+        } else if (guessed.includes(char)) {
+          slot.textContent = char;
+        } else if (gameOver) {
+          slot.textContent = char;          // lost: reveal what we missed
+          slot.classList.add("missed");
+        }
+        wordEl.appendChild(slot);
+      }
+    }
+
+    // Build the A-Z buttons
+    function makeKeyboard() {
+      keyboardEl.innerHTML = "";
+      for (let code = 65; code <= 90; code++) {
+        const letter = String.fromCharCode(code);
+        const button = document.createElement("button");
+        button.textContent = letter;
+        button.addEventListener("click", () => guess(letter));
+        keyboardEl.appendChild(button);
+      }
+    }
+
+    // Handle one guess
+    function guess(letter) {
+      if (gameOver || guessed.includes(letter)) return;
+      guessed.push(letter);
+
+      // Find the button for this letter and switch it off
+      const button = keyboardEl.children[letter.charCodeAt(0) - 65];
+      button.disabled = true;
+
+      if (secret.includes(letter)) {
+        button.classList.add("right");
+      } else {
+        button.classList.add("wrong");
+        // Show the next body part
+        document.getElementById(PARTS[wrongCount]).classList.remove("is-hidden");
+        wrongCount++;
+      }
+
+      checkGameEnd();
+      showWord();
+    }
+
+    // Did we win or lose?
+    function checkGameEnd() {
+      const letters = secret.split("").filter(isLetter);
+      const won = letters.every(letter => guessed.includes(letter));
+
+      if (won) {
+        gameOver = true;
+        messageEl.textContent = "You won! 🎉";
+        messageEl.className = "win";
+      } else if (wrongCount === PARTS.length) {
+        gameOver = true;
+        messageEl.textContent = "Game over!";
+        messageEl.className = "lose";
+      } else {
+        const left = PARTS.length - wrongCount;
+        messageEl.textContent = left + " wrong guesses left";
+        messageEl.className = "";
+      }
+    }
+
+    // Start a fresh game
+    function newGame() {
+      secret = WORDS[Math.floor(Math.random() * WORDS.length)].toUpperCase();
+      guessed = [];
+      wrongCount = 0;
+      gameOver = false;
+
+      for (const id of PARTS) {
+        document.getElementById(id).classList.add("is-hidden");
+      }
+
+      makeKeyboard();
+      showWord();
+      messageEl.textContent = PARTS.length + " wrong guesses left";
+      messageEl.className = "";
+    }
+
+    // Let players use the real keyboard too
+    document.addEventListener("keydown", (event) => {
+      const letter = event.key.toUpperCase();
+      if (letter.length === 1 && isLetter(letter)) guess(letter);
+    });
+
+    newGameBtn.addEventListener("click", newGame);
+    newGame();
+  </script>
+</body>
+</html>
